@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Reserve a Table — {{ restaurant.name }}{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <span class="eyebrow">Table Booking</span>
+    <h1>Reserve Your Table</h1>
+    <p>Choose your date to inspect live seat availability across our main dining room, garden patio, chef's counter, and private alcove.</p>
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="container">
+    <div class="split-layout">
+      <form method="post" class="card card-pad">
+        {% csrf_token %}
+        <h3 class="mb-2">Reservation Details</h3>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="{{ form.date.id_for_label }}">Date</label>
+            {{ form.date }}
+            {% for e in form.date.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.party_size.id_for_label }}">Party Size (1–12)</label>
+            {{ form.party_size }}
+            {% for e in form.party_size.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="form-group full">
+            <label for="{{ form.time_slot.id_for_label }}">Time Slot</label>
+            {{ form.time_slot }}
+            {% for e in form.time_slot.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+            <div id="liveSlotGrid" class="slot-grid" aria-live="polite"></div>
+          </div>
+          <div class="form-group">
+            <label for="{{ form.seating_area.id_for_label }}">Preferred Seating</label>
+            {{ form.seating_area }}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.occasion.id_for_label }}">Occasion</label>
+            {{ form.occasion }}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.guest_name.id_for_label }}">Full Name</label>
+            {{ form.guest_name }}
+            {% for e in form.guest_name.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.guest_phone.id_for_label }}">Phone</label>
+            {{ form.guest_phone }}
+            {% for e in form.guest_phone.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="form-group full">
+            <label for="{{ form.guest_email.id_for_label }}">Email</label>
+            {{ form.guest_email }}
+            {% for e in form.guest_email.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="form-group full">
+            <label for="{{ form.special_requests.id_for_label }}">Special Requests</label>
+            {{ form.special_requests }}
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block mt-2">Confirm Reservation</button>
+      </form>
+
+      <aside style="display: flex; flex-direction: column; gap: 1.25rem;">
+        <div class="card card-pad">
+          <span class="eyebrow">Seating Experiences</span>
+          <h3 class="mb-2">Where would you like to dine?</h3>
+          <p class="text-sm muted"><strong>Main Dining Room:</strong> Warm walnut tables with soft acoustic ambiance and views of the open pass.</p>
+          <p class="text-sm muted"><strong>Garden Patio:</strong> Lantern-lit courtyard beneath olive trees, ideal for evenings.</p>
+          <p class="text-sm muted"><strong>Chef's Wood-Fire Counter:</strong> Front-row seats watching our kitchen sear pepper roasts and golden ghee dosas live.</p>
+          <p class="text-sm muted" style="margin-bottom: 0;"><strong>Private Dining Alcove:</strong> Intimate draped space for up to 12 guests.</p>
+        </div>
+        <div class="card card-pad" style="border-color: var(--gold-line);">
+          <span class="eyebrow">Hours &amp; Policy</span>
+          <p class="text-sm muted">{{ restaurant.hours_weekday }}<br>{{ restaurant.hours_weekend }}<br>{{ restaurant.hours_closed }}</p>
+          <p class="text-sm muted" style="margin-bottom: 0;">Tables are held for 15 minutes past the booked time. For groups larger than 12, please reach out via our <a href="{% url 'contact' %}" style="color: var(--gold-bright); text-decoration: underline;">Contact page</a>.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Create Account — {{ restaurant.name }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width: 540px;">
+    <div class="card card-pad">
+      <span class="eyebrow">Join Our Table</span>
+      <h1>Create Account</h1>
+      <p class="muted text-sm mb-3">Faster checkout, saved delivery addresses, and instant reservation management.</p>
+
+      <form method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">{% for err in form.non_field_errors %}{{ err }}{% endfor %}</div>
+        {% endif %}
+        <div class="form-grid">
+          {% for field in form %}
+            <div class="form-group {% if field.name == 'username' or field.name == 'email' or field.name == 'password1' or field.name == 'password2' %}full{% endif %}">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}<span class="helptext">{{ field.help_text|safe }}</span>{% endif %}
+              {% for e in field.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+            </div>
+          {% endfor %}
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-1">Create Account</button>
+      </form>
+
+      <p class="text-sm muted mt-3" style="text-align: center;">
+        Already have an account? <a href="{% url 'login' %}" style="color: var(--accent); font-weight: 600;">Sign in</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

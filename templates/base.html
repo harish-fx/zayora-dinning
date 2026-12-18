@@ -1,0 +1,118 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}{{ restaurant.name }} {{ restaurant.subtitle }} — {{ restaurant.tagline }}{% endblock %}</title>
+  <meta name="description" content="{{ restaurant.tagline }} — South Indian fine dining experience by Harish." />
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="{% url 'home' %}" aria-label="{{ restaurant.name }} {{ restaurant.subtitle }}">
+        <svg class="brand-lotus" viewBox="0 0 64 42" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M32 6C27 14 26 24 32 32C38 24 37 14 32 6Z" fill="currentColor" fill-opacity="0.22"/>
+          <path d="M32 32C22 28 17 20 19 11C25 14 29 21 32 32Z" fill="currentColor" fill-opacity="0.16"/>
+          <path d="M32 32C42 28 47 20 45 11C39 14 35 21 32 32Z" fill="currentColor" fill-opacity="0.16"/>
+          <path d="M32 34C19 34 10 29 8 21C15 21 24 25 32 34Z"/>
+          <path d="M32 34C45 34 54 29 56 21C49 21 40 25 32 34Z"/>
+        </svg>
+        <span class="brand-word">{{ restaurant.name }}</span>
+        <span class="brand-sub">{{ restaurant.subtitle }}</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary">
+        <a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">Home</a>
+        <a href="{% url 'about' %}" class="{% if request.resolver_match.url_name == 'about' %}active{% endif %}">About</a>
+        <a href="{% url 'menu' %}" class="{% if request.resolver_match.url_name == 'menu' or request.resolver_match.url_name == 'dish_detail' %}active{% endif %}">Menu</a>
+        <a href="{% url 'order_track' %}" class="{% if request.resolver_match.url_name == 'order_track' %}active{% endif %}">Order</a>
+        <a href="{% url 'reservations' %}" class="{% if request.resolver_match.url_name == 'reservations' %}active{% endif %}">Reservation</a>
+        <a href="{% url 'contact' %}" class="{% if request.resolver_match.url_name == 'contact' %}active{% endif %}">Contact</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="{% url 'cart' %}" class="cart-link" aria-label="Shopping bag">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <path d="M16 10a4 4 0 0 1-8 0"/>
+          </svg>
+          <span class="cart-badge js-cart-count">{{ cart_count }}</span>
+        </a>
+        <a href="{% url 'menu' %}" class="order-online-pill">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M4 17h16M6 17a6 6 0 0 1 12 0M12 8V6"/>
+          </svg>
+          <span>Order Online ↗</span>
+        </a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'account' %}" class="btn btn-outline btn-sm">{{ user.first_name|default:user.username }}</a>
+        {% else %}
+          <a href="{% url 'login' %}" class="btn btn-outline btn-sm">Sign In</a>
+        {% endif %}
+        <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </header>
+
+  {% if messages %}
+    <div class="flash-stack" role="status" aria-live="polite">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container z-footer-bar">
+      <a class="brand brand-inline" href="{% url 'home' %}">
+        <svg class="brand-lotus" viewBox="0 0 64 42" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M32 6C27 14 26 24 32 32C38 24 37 14 32 6Z" fill="currentColor" fill-opacity="0.22"/>
+          <path d="M32 32C22 28 17 20 19 11C25 14 29 21 32 32Z" fill="currentColor" fill-opacity="0.16"/>
+          <path d="M32 32C42 28 47 20 45 11C39 14 35 21 32 32Z" fill="currentColor" fill-opacity="0.16"/>
+          <path d="M32 34C19 34 10 29 8 21C15 21 24 25 32 34Z"/>
+          <path d="M32 34C45 34 54 29 56 21C49 21 40 25 32 34Z"/>
+        </svg>
+        <div>
+          <span class="brand-word" style="font-size: 1.3rem;">{{ restaurant.name }}</span>
+          <span class="brand-sub" style="display: block;">{{ restaurant.subtitle }}</span>
+        </div>
+      </a>
+
+      <nav class="z-footer-links" aria-label="Footer">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'about' %}">About</a>
+        <a href="{% url 'menu' %}">Menu</a>
+        <a href="{% url 'reservations' %}">Reservation</a>
+        <a href="{% url 'contact' %}">Contact</a>
+      </nav>
+
+      <div class="z-socials" aria-label="Social links">
+        <a href="{% url 'contact' %}" class="z-social-btn" aria-label="Instagram">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/></svg>
+        </a>
+        <a href="{% url 'contact' %}" class="z-social-btn" aria-label="Reviews">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 6 6 .9-4.5 4.3 1 6.2L12 16.5 6.5 19.4l1-6.2L3 8.9 9 8z"/></svg>
+        </a>
+        <a href="{% url 'contact' %}" class="z-social-btn" aria-label="Contact">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M22 6l-10 7L2 6"/></svg>
+        </a>
+      </div>
+
+      <div class="z-footer-meta">
+        <span>© {% now "Y" %} {{ restaurant.display_name }}. All Rights Reserved.</span>
+        <span class="z-footer-credit">{{ restaurant.credit }}</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{% static 'js/app.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

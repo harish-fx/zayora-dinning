@@ -1,0 +1,115 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block dash_content %}
+<div class="flex justify-between items-center flex-wrap gap-2 mb-3">
+  <div>
+    <span class="eyebrow">Operations</span>
+    <h1 style="margin: 0; font-size: 2rem;">Kitchen Overview</h1>
+  </div>
+  <a href="{% url 'dashboard:orders' %}" class="btn btn-primary btn-sm">Open Live Order Queue</a>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Active Orders</div>
+    <div class="kpi-value">{{ active_order_count }}</div>
+    <span class="text-sm muted">{{ orders_today_count }} placed today</span>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Revenue Today</div>
+    <div class="kpi-value">{{ restaurant.currency_symbol }}{{ revenue_today|floatformat:0 }}</div>
+    <span class="text-sm muted">All-time: {{ restaurant.currency_symbol }}{{ total_revenue|floatformat:0 }}</span>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Today's Covers</div>
+    <div class="kpi-value">{{ today_covers }}</div>
+    <span class="text-sm muted">{{ today_reservations|length }} reservation{{ today_reservations|length|pluralize }}</span>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Sold-Out Dishes</div>
+    <div class="kpi-value">{{ sold_out_count }}</div>
+    <a href="{% url 'dashboard:menu_manage' %}" class="text-sm" style="color: var(--accent);">Manage menu →</a>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card card-pad">
+    <div class="flex justify-between items-center mb-2">
+      <h3 style="margin: 0;">Active Orders</h3>
+      <a href="{% url 'dashboard:orders' %}" class="text-sm" style="color: var(--accent);">View all</a>
+    </div>
+    {% if active_orders %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Order</th><th>Customer</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for o in active_orders %}
+              <tr>
+                <td><strong>{{ o.order_number }}</strong><div class="text-sm muted">{{ o.get_order_type_display }}</div></td>
+                <td>{{ o.customer_name }}<div class="text-sm muted">{{ restaurant.currency_symbol }}{{ o.total_amount|floatformat:0 }}</div></td>
+                <td><span class="status-pill status-{{ o.status }}">{{ o.get_status_display }}</span></td>
+                <td>
+                  {% if o.next_status %}
+                    <form method="post" action="{% url 'dashboard:order_status' o.id %}">
+                      {% csrf_token %}
+                      <input type="hidden" name="status" value="{{ o.next_status }}" />
+                      <button type="submit" class="btn btn-dark btn-sm">Advance →</button>
+                    </form>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted text-sm">All caught up! No active kitchen tickets.</p>
+    {% endif %}
+  </div>
+
+  <div class="card card-pad">
+    <div class="flex justify-between items-center mb-2">
+      <h3 style="margin: 0;">Today's Reservations</h3>
+      <a href="{% url 'dashboard:reservations' %}" class="text-sm" style="color: var(--accent);">View all</a>
+    </div>
+    {% if today_reservations %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Time</th><th>Guest</th><th>Party</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for r in today_reservations %}
+              <tr>
+                <td><strong>{{ r.get_time_slot_display }}</strong></td>
+                <td>{{ r.guest_name }}<div class="text-sm muted">{{ r.get_seating_area_display }}</div></td>
+                <td>{{ r.party_size }}</td>
+                <td><span class="status-pill status-{{ r.status }}">{{ r.get_status_display }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted text-sm">No reservations scheduled for today yet.</p>
+    {% endif %}
+  </div>
+</div>
+
+{% if unresolved_messages %}
+  <div class="card card-pad mt-3">
+    <h3>Recent Guest Inquiries</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>From</th><th>Subject</th><th>Received</th></tr></thead>
+        <tbody>
+          {% for msg in unresolved_messages %}
+            <tr>
+              <td><strong>{{ msg.name }}</strong><div class="text-sm muted">{{ msg.email }}</div></td>
+              <td>{{ msg.subject }}<div class="text-sm muted">{{ msg.message|truncatewords:14 }}</div></td>
+              <td class="text-sm muted">{{ msg.created_at|date:"M d, h:i A" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

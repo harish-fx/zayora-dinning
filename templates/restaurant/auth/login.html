@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Sign In — {{ restaurant.name }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width: 460px;">
+    <div class="card card-pad">
+      <span class="eyebrow">Welcome Back</span>
+      <h1>Sign In</h1>
+      <p class="muted text-sm mb-3">Access your order history, reservations, and saved address.</p>
+
+      <form method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">{% for err in form.non_field_errors %}{{ err }}{% endfor %}</div>
+        {% endif %}
+        {% for field in form %}
+          <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for e in field.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary btn-block mt-1">Sign In</button>
+      </form>
+
+      <p class="text-sm muted mt-3" style="text-align: center;">
+        New to {{ restaurant.name }}? <a href="{% url 'register' %}" style="color: var(--accent); font-weight: 600;">Create an account</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Our Story — {{ restaurant.name }} {{ restaurant.subtitle }}{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <span class="eyebrow">Our Heritage</span>
+    <h1>The Story of <em class="gold-italic">ZAYORA.</em></h1>
+    <p>Elevated South Indian fine dining inspired by the spice coasts of Chettinad, Madurai, Malabar, and Kumbakonam — envisioned and built by Harish.</p>
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="container">
+    <div class="split-layout">
+      <div class="card card-pad">
+        <span class="eyebrow eyebrow-left">Culinary Philosophy</span>
+        <h2 style="font-size: 2.2rem;">Tradition, Refined Over Fire.</h2>
+        <p class="muted">Every morning at ZAYORA begins before dawn: heirloom seeraga samba rice is measured, Tellicherry black peppercorns and curry leaves are dry-roasted over slow heat, and fermented idli-dosa batters rest to delicate lightness.</p>
+        <p class="muted">We honor the warmth of a traditional South Indian banana-leaf feast while bringing the quiet poise, plated precision, and candlelit hospitality of contemporary fine dining.</p>
+        <div class="hero-actions mt-3">
+          <a href="{% url 'menu' %}" class="btn btn-gold">Explore South Indian Menu →</a>
+          <a href="{% url 'reservations' %}" class="btn btn-outline">Reserve Your Table</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <img src="{% static 'images/zayora-interior.jpg' %}" alt="ZAYORA dining room interior" style="width: 100%; height: 100%; object-fit: cover; min-height: 280px;" />
+      </div>
+    </div>
+
+    <div class="grid-3 mt-3" style="margin-top: 2.5rem;">
+      <div class="kpi-card">
+        <div class="kpi-label">Menu Craft</div>
+        <div class="kpi-value">{{ dish_count }}</div>
+        <span class="text-sm muted">Authentic South Indian plates</span>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Guest Rating</div>
+        <div class="kpi-value">{{ avg_rating }} ★</div>
+        <span class="text-sm muted">Across {{ review_count }}+ diner reviews</span>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Crafted By</div>
+        <div class="kpi-value" style="font-style: italic; color: var(--gold-bright);">Harish</div>
+        <span class="text-sm muted">Full-stack Django restaurant platform</span>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

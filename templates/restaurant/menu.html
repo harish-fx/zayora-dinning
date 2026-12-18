@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Menu — {{ restaurant.name }}{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <span class="eyebrow">Seasonal Kitchen</span>
+    <h1>Our Menu</h1>
+    <p>Filter by course, dietary preference, or search your favorite wood-fired plates. Free delivery on orders above {{ restaurant.currency_symbol }}999.</p>
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="container">
+    <div class="filter-pills" role="tablist" aria-label="Menu categories">
+      <a href="{% url 'menu' %}{% if dietary %}?dietary={{ dietary }}{% endif %}" class="pill {% if not selected_category %}active{% endif %}">All Dishes</a>
+      {% for cat in categories %}
+        <a href="{% url 'menu' %}?category={{ cat.slug }}{% if dietary %}&dietary={{ dietary }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" class="pill {% if selected_category == cat.slug %}active{% endif %}">{{ cat.name }}</a>
+      {% endfor %}
+    </div>
+
+    <form method="get" action="{% url 'menu' %}" class="filter-bar">
+      {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}" />{% endif %}
+      <div style="flex: 2; min-width: 200px;">
+        <input type="text" name="q" value="{{ search_query }}" placeholder="Search dishes (e.g., biryani, dosa, chettinad, payasam)..." aria-label="Search menu" />
+      </div>
+      <div style="flex: 1; min-width: 150px;">
+        <select name="dietary" aria-label="Dietary filter">
+          <option value="">All Dietary</option>
+          <option value="veg" {% if dietary == 'veg' %}selected{% endif %}>Vegetarian</option>
+          <option value="vegan" {% if dietary == 'vegan' %}selected{% endif %}>Vegan</option>
+          <option value="gf" {% if dietary == 'gf' %}selected{% endif %}>Gluten-Free</option>
+          <option value="spicy" {% if dietary == 'spicy' %}selected{% endif %}>Spicy</option>
+          <option value="featured" {% if dietary == 'featured' %}selected{% endif %}>Chef's Featured</option>
+        </select>
+      </div>
+      <div style="flex: 1; min-width: 150px;">
+        <select name="sort" aria-label="Sort dishes">
+          <option value="category" {% if sort_by == 'category' %}selected{% endif %}>Sort: By Course</option>
+          <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+          <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+          <option value="prep" {% if sort_by == 'prep' %}selected{% endif %}>Fastest Prep</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-dark btn-sm">Apply</button>
+      {% if selected_category or search_query or dietary or sort_by != 'category' %}
+        <a href="{% url 'menu' %}" class="btn btn-outline btn-sm">Reset</a>
+      {% endif %}
+    </form>
+
+    {% if items %}
+      <div class="grid-3">
+        {% for dish in items %}
+          <article class="dish-card" {% if not dish.is_available %}style="opacity: 0.72;"{% endif %}>
+            <a href="{% url 'dish_detail' dish.slug %}" class="dish-media">
+              {% if dish.image %}
+                <img src="{{ dish.image.url }}" alt="{{ dish.name }}" loading="lazy" />
+              {% elif dish.image_static %}
+                <img src="{% static dish.image_static %}" alt="{{ dish.name }}" loading="lazy" />
+              {% else %}
+                <div class="dish-media-fallback">{{ dish.name|slice:":1" }}</div>
+              {% endif %}
+              <div class="dish-badges">
+                {% if not dish.is_available %}
+                  <span class="badge badge-danger">Sold Out</span>
+                {% elif dish.is_featured %}
+                  <span class="badge badge-accent">Featured</span>
+                {% endif %}
+                {% if dish.is_vegetarian %}<span class="badge badge-veg">Veg</span>{% endif %}
+                {% if dish.is_vegan %}<span class="badge badge-veg">Vegan</span>{% endif %}
+                {% if dish.is_gluten_free %}<span class="badge">GF</span>{% endif %}
+                {% if dish.spice_level >= 2 %}<span class="badge badge-gold">Spicy</span>{% endif %}
+              </div>
+            </a>
+            <div class="dish-body">
+              <div class="flex justify-between items-center mb-1">
+                <span class="dish-cat" style="margin: 0;">{{ dish.category.name }}</span>
+                <span class="muted text-sm">{{ dish.prep_time_minutes }} min</span>
+              </div>
+              <h3 class="dish-title"><a href="{% url 'dish_detail' dish.slug %}">{{ dish.name }}</a></h3>
+              <p class="dish-desc">{{ dish.description|truncatewords:19 }}</p>
+              <div class="dish-meta">
+                <span class="dish-price">{{ restaurant.currency_symbol }}{{ dish.price|floatformat:0 }}</span>
+                {% if dish.is_available %}
+                  <form method="post" action="{% url 'cart_add' dish.id %}" class="js-add-cart">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary btn-sm">+ Add</button>
+                  </form>
+                {% else %}
+                  <button type="button" class="btn btn-outline btn-sm" disabled>Unavailable</button>
+                {% endif %}
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No dishes match those filters</h3>
+        <p class="muted">Try clearing your search term or selecting a different course.</p>
+        <a href="{% url 'menu' %}" class="btn btn-primary mt-2">View Full Menu</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

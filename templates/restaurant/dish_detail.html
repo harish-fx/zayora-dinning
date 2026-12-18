@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ dish.name }} — {{ restaurant.name }}{% endblock %}
+
+{% block content %}
+<section class="section-sm">
+  <div class="container">
+    <p class="text-sm muted mb-2">
+      <a href="{% url 'menu' %}">← Back to Menu</a> · {{ dish.category.name }}
+    </p>
+
+    <div class="split-layout">
+      <div class="card">
+        <div class="dish-media" style="aspect-ratio: 16 / 10;">
+          {% if dish.image %}
+            <img src="{{ dish.image.url }}" alt="{{ dish.name }}" />
+          {% elif dish.image_static %}
+            <img src="{% static dish.image_static %}" alt="{{ dish.name }}" />
+          {% else %}
+            <div class="dish-media-fallback">{{ dish.name|slice:":1" }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card card-pad">
+        <span class="eyebrow">{{ dish.category.name }}</span>
+        <h1 style="font-size: 2rem; margin-bottom: 0.6rem;">{{ dish.name }}</h1>
+        <div class="flex gap-1 flex-wrap mb-2">
+          {% if dish.is_vegetarian %}<span class="badge badge-veg">Vegetarian</span>{% endif %}
+          {% if dish.is_vegan %}<span class="badge badge-veg">Vegan</span>{% endif %}
+          {% if dish.is_gluten_free %}<span class="badge">Gluten-Free</span>{% endif %}
+          {% if dish.spice_level == 1 %}<span class="badge badge-gold">Mild Spice</span>{% endif %}
+          {% if dish.spice_level == 2 %}<span class="badge badge-gold">Medium Spice</span>{% endif %}
+          {% if dish.spice_level == 3 %}<span class="badge badge-danger">Fiery</span>{% endif %}
+        </div>
+
+        <p style="font-size: 1.02rem; color: var(--ink-muted);">{{ dish.description }}</p>
+
+        <div class="flex items-center gap-2 mt-2 mb-3">
+          <strong style="font-size: 1.75rem; font-family: var(--font-serif);">{{ restaurant.currency_symbol }}{{ dish.price|floatformat:2 }}</strong>
+          <span class="muted text-sm">· {{ dish.prep_time_minutes }} min prep{% if dish.calories %} · {{ dish.calories }} kcal{% endif %}</span>
+        </div>
+
+        {% if dish.is_available %}
+          <form method="post" action="{% url 'cart_add' dish.id %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{% url 'dish_detail' dish.slug %}" />
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="qty">Quantity</label>
+                <input id="qty" type="number" name="quantity" value="1" min="1" max="25" />
+              </div>
+              <div class="form-group">
+                <label for="special_instructions">Kitchen Note (optional)</label>
+                <input id="special_instructions" type="text" name="special_instructions" placeholder="Less spicy, extra basil..." />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Add to Bag</button>
+          </form>
+        {% else %}
+          <div class="alert alert-warning">This dish is currently sold out for today's service.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="grid-2 mt-3" style="margin-top: 3rem;">
+      <div>
+        <h2>Guest Reviews ({{ dish.review_count }})</h2>
+        {% if reviews %}
+          <div style="display: flex; flex-direction: column; gap: 1rem;">
+            {% for rev in reviews %}
+              <div class="review-card">
+                <div class="stars">{% for _ in "12345" %}{% if forloop.counter <= rev.rating %}★{% else %}☆{% endif %}{% endfor %}</div>
+                {% if rev.title %}<strong>{{ rev.title }}</strong>{% endif %}
+                <p class="muted text-sm mt-1">{{ rev.comment }}</p>
+                <span class="text-sm"><strong>{{ rev.author_name }}</strong> · <span class="muted">{{ rev.created_at|date:"M d, Y" }}</span></span>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="muted">Be the first to review {{ dish.name }}.</p>
+        {% endif %}
+      </div>
+
+      <div class="card card-pad">
+        <h3>Write a Review</h3>
+        <form method="post">
+          {% csrf_token %}
+          {% for field in review_form %}
+            <div class="form-group">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% for err in field.errors %}<div class="field-error">{{ err }}</div>{% endfor %}
+            </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-dark btn-block">Post Review</button>
+        </form>
+      </div>
+    </div>
+
+    {% if related_dishes %}
+      <div class="mt-3" style="margin-top: 3.5rem;">
+        <h2>More from {{ dish.category.name }}</h2>
+        <div class="grid-3">
+          {% for rel in related_dishes %}
+            <article class="dish-card">
+              <a href="{% url 'dish_detail' rel.slug %}" class="dish-media">
+                {% if rel.image_static %}<img src="{% static rel.image_static %}" alt="{{ rel.name }}" loading="lazy" />{% endif %}
+              </a>
+              <div class="dish-body">
+                <h3 class="dish-title"><a href="{% url 'dish_detail' rel.slug %}">{{ rel.name }}</a></h3>
+                <div class="dish-meta">
+                  <span class="dish-price">{{ restaurant.currency_symbol }}{{ rel.price|floatformat:0 }}</span>
+                  <a href="{% url 'dish_detail' rel.slug %}" class="btn btn-outline btn-sm">View Dish</a>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

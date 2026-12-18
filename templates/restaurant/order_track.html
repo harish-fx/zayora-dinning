@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Track Order — {{ restaurant.name }}{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <span class="eyebrow">Live Kitchen Updates</span>
+    <h1>Track Your Order</h1>
+    <p>Enter your order reference (e.g., SH-A1B2C3) to see real-time progress from our kitchen.</p>
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="container" style="max-width: 820px;">
+    <form method="get" class="filter-bar">
+      <div style="flex: 1;">
+        <input type="text" name="order_number" value="{{ searched_code }}" placeholder="Enter order number (e.g. SH-XXXXXX)" aria-label="Order number" required />
+      </div>
+      <button type="submit" class="btn btn-primary">Track Order</button>
+    </form>
+
+    {% if not_found %}
+      <div class="alert alert-danger">No order found with reference <strong>{{ searched_code }}</strong>. Please check your confirmation receipt and try again.</div>
+    {% endif %}
+
+    {% if order %}
+      <div class="card card-pad mb-3">
+        <div class="flex justify-between items-center flex-wrap gap-1">
+          <div>
+            <span class="eyebrow">{{ order.get_order_type_display }}</span>
+            <h2 style="margin: 0;">Order {{ order.order_number }}</h2>
+          </div>
+          <span class="status-pill status-{{ order.status }}">{{ order.get_status_display }}</span>
+        </div>
+
+        {% if order.status == 'cancelled' %}
+          <div class="alert alert-danger mt-2">This order was cancelled.</div>
+        {% else %}
+          <div class="tracker">
+            {% for key, label in order.status_steps %}
+              <div class="tracker-step {% if forloop.counter0 < order.status_step_index %}done{% elif forloop.counter0 == order.status_step_index %}current{% endif %}">
+                <div class="tracker-dot">{% if forloop.counter0 < order.status_step_index %}✓{% else %}{{ forloop.counter }}{% endif %}</div>
+                <div class="tracker-label">{{ label }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="mt-2">
+          {% for item in order.items.all %}
+            <div class="summary-row" style="border-bottom: 1px dashed var(--border);">
+              <span>{{ item.quantity }}× {{ item.item_name }}</span>
+              <strong>{{ restaurant.currency_symbol }}{{ item.line_total|floatformat:2 }}</strong>
+            </div>
+          {% endfor %}
+          <div class="summary-row total">
+            <span>Total</span>
+            <span>{{ restaurant.currency_symbol }}{{ order.total_amount|floatformat:2 }}</span>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+
+    {% if recent_orders %}
+      <div class="card card-pad">
+        <h3>Recent Orders</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Order #</th><th>Placed</th><th>Total</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody>
+              {% for ro in recent_orders %}
+                <tr>
+                  <td><strong>{{ ro.order_number }}</strong></td>
+                  <td class="muted text-sm">{{ ro.created_at|date:"M d, h:i A" }}</td>
+                  <td>{{ restaurant.currency_symbol }}{{ ro.total_amount|floatformat:0 }}</td>
+                  <td><span class="status-pill status-{{ ro.status }}">{{ ro.get_status_display }}</span></td>
+                  <td><a href="{% url 'order_track' %}?order_number={{ ro.order_number }}" class="btn btn-outline btn-sm">Track</a></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

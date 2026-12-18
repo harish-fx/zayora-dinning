@@ -1,0 +1,60 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block dash_content %}
+<span class="eyebrow">Live Queue</span>
+<h1 style="margin: 0 0 1rem; font-size: 2rem;">Kitchen Orders</h1>
+
+<div class="filter-pills">
+  <a href="{% url 'dashboard:orders' %}?status=active" class="pill {% if status_filter == 'active' %}active{% endif %}">Active Queue</a>
+  <a href="{% url 'dashboard:orders' %}?status=all" class="pill {% if status_filter == 'all' %}active{% endif %}">All Orders</a>
+  {% for key, label in status_choices %}
+    <a href="{% url 'dashboard:orders' %}?status={{ key }}" class="pill {% if status_filter == key %}active{% endif %}">{{ label }}</a>
+  {% endfor %}
+</div>
+
+{% if orders %}
+  <div style="display: flex; flex-direction: column; gap: 1rem;">
+    {% for o in orders %}
+      <div class="card card-pad">
+        <div class="flex justify-between items-center flex-wrap gap-2 mb-2">
+          <div>
+            <strong style="font-size: 1.15rem;">{{ o.order_number }}</strong>
+            <span class="badge ml-1">{{ o.get_order_type_display }}</span>
+            <span class="status-pill status-{{ o.status }}">{{ o.get_status_display }}</span>
+            <div class="text-sm muted mt-1">{{ o.customer_name }} · {{ o.customer_phone }} · {{ o.created_at|date:"M d, h:i A" }}</div>
+          </div>
+          <strong style="font-size: 1.2rem;">{{ restaurant.currency_symbol }}{{ o.total_amount|floatformat:2 }}</strong>
+        </div>
+
+        <ul style="margin: 0.5rem 0 1rem; padding-left: 1.2rem; font-size: 0.93rem;">
+          {% for item in o.items.all %}
+            <li><strong>{{ item.quantity }}× {{ item.item_name }}</strong>{% if item.special_instructions %} <em class="muted">— {{ item.special_instructions }}</em>{% endif %}</li>
+          {% endfor %}
+        </ul>
+
+        {% if o.notes %}<p class="text-sm alert alert-warning" style="margin-bottom: 0.85rem;">Note: {{ o.notes }}</p>{% endif %}
+
+        <div class="flex gap-1 flex-wrap items-center">
+          {% if o.next_status %}
+            <form method="post" action="{% url 'dashboard:order_status' o.id %}">
+              {% csrf_token %}
+              <input type="hidden" name="status" value="{{ o.next_status }}" />
+              <button type="submit" class="btn btn-primary btn-sm">Move to {{ o.next_status|title }}</button>
+            </form>
+          {% endif %}
+          <form method="post" action="{% url 'dashboard:order_status' o.id %}" class="flex gap-1 items-center">
+            {% csrf_token %}
+            <select name="status" style="width: auto; padding: 0.4rem 0.7rem; font-size: 0.84rem;" aria-label="Change status for {{ o.order_number }}">
+              {% for key, label in status_choices %}
+                <option value="{{ key }}" {% if o.status == key %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-outline btn-sm">Update</button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state"><p class="muted">No orders in this filter.</p></div>
+{% endif %}
+{% endblock %}

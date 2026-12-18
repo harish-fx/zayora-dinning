@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Guest Reviews — {{ restaurant.name }}{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <span class="eyebrow">Community Notes</span>
+    <h1>Guest Reviews</h1>
+    <p>{% if review_count %}{{ avg_rating }} ★ average across {{ review_count }} verified guest review{{ review_count|pluralize }}.{% else %}Share your dining experience with our kitchen and community.{% endif %}</p>
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="container">
+    <div class="split-layout">
+      <div style="display: flex; flex-direction: column; gap: 1rem;">
+        {% for rev in reviews %}
+          <article class="review-card">
+            <div class="flex justify-between items-center flex-wrap gap-1 mb-1">
+              <div class="stars" style="margin: 0;">{% for _ in "12345" %}{% if forloop.counter <= rev.rating %}★{% else %}☆{% endif %}{% endfor %}</div>
+              {% if rev.menu_item %}<span class="badge">{{ rev.menu_item.name }}</span>{% else %}<span class="badge badge-gold">Dining Experience</span>{% endif %}
+            </div>
+            {% if rev.title %}<h3 style="font-size: 1.1rem; margin-bottom: 0.35rem;">{{ rev.title }}</h3>{% endif %}
+            <p class="muted text-sm">{{ rev.comment }}</p>
+            <div class="text-sm"><strong>{{ rev.author_name }}</strong> · <span class="muted">{{ rev.created_at|date:"M d, Y" }}</span></div>
+          </article>
+        {% empty %}
+          <div class="empty-state"><p class="muted">No reviews yet. Be the first!</p></div>
+        {% endfor %}
+      </div>
+
+      <aside class="card card-pad">
+        <h3>Leave a Review</h3>
+        <form method="post">
+          {% csrf_token %}
+          <div class="form-group">
+            <label for="menu_item">Dish (optional)</label>
+            <select id="menu_item" name="menu_item">
+              <option value="">Overall Dining Experience</option>
+              {% for dish in dishes %}
+                <option value="{{ dish.id }}">{{ dish.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          {% for field in form %}
+            <div class="form-group">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% for e in field.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+            </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-primary btn-block">Publish Review</button>
+        </form>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}

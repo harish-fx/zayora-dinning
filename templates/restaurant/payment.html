@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Complete Payment — {{ order.order_number }} | {{ restaurant.name }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width: 620px;">
+    <div class="card card-pad">
+      <div style="text-align: center; margin-bottom: 1.5rem;">
+        <span class="eyebrow">Secure Checkout</span>
+        <h1 style="font-size: 2.3rem; margin: 0.4rem 0;">Complete Payment</h1>
+        <p class="muted text-sm">Order Reference: <strong style="color: var(--gold-bright);">{{ order.order_number }}</strong></p>
+      </div>
+
+      {% if razorpay_error %}
+        <div class="alert alert-warning text-sm">{{ razorpay_error }}</div>
+      {% endif %}
+
+      <div style="background: rgba(5, 16, 12, 0.72); border: 1px solid var(--gold-line-soft); border-radius: var(--radius-sm); padding: 1.25rem; margin-bottom: 1.5rem;">
+        {% for item in order.items.all %}
+          <div class="summary-row" style="border-bottom: 1px dashed var(--gold-line-soft);">
+            <span>{{ item.quantity }}× {{ item.item_name }}</span>
+            <span>₹{{ item.line_total|floatformat:2 }}</span>
+          </div>
+        {% endfor %}
+        {% if order.discount_amount > 0 %}
+          <div class="summary-row" style="color: var(--sage);"><span>Discount</span><span>−₹{{ order.discount_amount|floatformat:2 }}</span></div>
+        {% endif %}
+        <div class="summary-row"><span class="muted">GST (5%)</span><span>₹{{ order.tax_amount|floatformat:2 }}</span></div>
+        <div class="summary-row"><span class="muted">Delivery Fee</span><span>{% if order.delivery_fee == 0 %}Free{% else %}₹{{ order.delivery_fee|floatformat:2 }}{% endif %}</span></div>
+        {% if order.tip_amount > 0 %}
+          <div class="summary-row"><span class="muted">Tip</span><span>₹{{ order.tip_amount|floatformat:2 }}</span></div>
+        {% endif %}
+        <div class="summary-row total">
+          <span>Amount Payable</span>
+          <span>₹{{ order.total_amount|floatformat:2 }}</span>
+        </div>
+      </div>
+
+      {% if razorpay_enabled %}
+        <button id="rzp-pay-btn" type="button" class="btn btn-gold btn-block">Pay ₹{{ order.total_amount|floatformat:2 }} with Razorpay</button>
+        <form id="rzp-verify-form" method="post" action="{% url 'order_payment_verify' order.order_number %}" style="display: none;">
+          {% csrf_token %}
+          <input type="hidden" name="razorpay_order_id" id="rp_order_id" />
+          <input type="hidden" name="razorpay_payment_id" id="rp_payment_id" />
+          <input type="hidden" name="razorpay_signature" id="rp_signature" />
+        </form>
+        <p class="text-sm muted mt-2" style="text-align: center;">Protected by Razorpay Checkout (UPI, Cards, NetBanking &amp; Wallets).</p>
+      {% else %}
+        <div class="alert alert-info text-sm mb-2">
+          <strong>Razorpay Test Simulator Mode:</strong> Add <code>RAZORPAY_KEY_ID</code> &amp; <code>RAZORPAY_KEY_SECRET</code> in environment variables for live Razorpay charges. Click below to simulate a verified payment &amp; send the confirmation email.
+        </div>
+        <form method="post" action="{% url 'order_payment_verify' order.order_number %}">
+          {% csrf_token %}
+          <input type="hidden" name="demo_confirm" value="1" />
+          <button type="submit" class="btn btn-gold btn-block">Simulate Paid · ₹{{ order.total_amount|floatformat:2 }} ({{ order.get_payment_method_display }}) →</button>
+        </form>
+      {% endif %}
+
+      <div style="text-align: center;" class="mt-2">
+        <a href="{% url 'menu' %}" class="text-sm muted">Cancel &amp; return to menu</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+{% if razorpay_enabled %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+  const rzpBtn = document.getElementById("rzp-pay-btn");
+  if (rzpBtn) {
+    rzpBtn.addEventListener("click", function () {
+      const options = {
+        key: "{{ razorpay_key_id }}",
+        amount: {{ amount_paise }},
+        currency: "INR",
+        name: "ZAYORA. Fine Dining",
+        description: "Order {{ order.order_number }}",
+        order_id: "{{ order.razorpay_order_id }}",
+        prefill: {
+          name: "{{ order.customer_name|escapejs }}",
+          email: "{{ order.customer_email|escapejs }}",
+          contact: "{{ order.customer_phone|escapejs }}"
+        },
+        theme: { color: "#0d2119" },
+        handler: function (response) {
+          document.getElementById("rp_order_id").value = response.razorpay_order_id;
+          document.getElementById("rp_payment_id").value = response.razorpay_payment_id;
+          document.getElementById("rp_signature").value = response.razorpay_signature;
+          document.getElementById("rzp-verify-form").submit();
+        }
+      };
+      const rzp = new Razorpay(options);
+      rzp.open();
+    });
+  }
+</script>
+{% endif %}
+{% endblock %}

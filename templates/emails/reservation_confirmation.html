@@ -1,0 +1,18 @@
+{% extends "emails/base_email.html" %}
+{% block email_body %}
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#d4af68;margin-bottom:6px;">{{ heading }}</div>
+  <h1 style="margin:0 0 8px;font-family:Georgia,serif;font-size:26px;color:#ffffff;">Code: {{ reservation.confirmation_code }}</h1>
+  <p style="margin:0 0 20px;color:#b7b19e;font-size:14px;">{{ subheading }}</p>
+
+  <table width="100%" cellspacing="0" cellpadding="8" style="border-collapse:collapse;background:#071510;border:1px solid rgba(212,175,104,0.22);border-radius:8px;font-size:13px;">
+    <tr style="border-bottom:1px solid rgba(212,175,104,0.14);"><td style="color:#b7b19e;">Guest</td><td align="right" style="color:#f6efe2;"><strong>{{ reservation.guest_name }}</strong></td></tr>
+    <tr style="border-bottom:1px solid rgba(212,175,104,0.14);"><td style="color:#b7b19e;">Date</td><td align="right" style="color:#e5c886;">{{ reservation.date|date:"l, M d, Y" }}</td></tr>
+    <tr style="border-bottom:1px solid rgba(212,175,104,0.14);"><td style="color:#b7b19e;">Time</td><td align="right" style="color:#e5c886;">{{ reservation.get_time_slot_display }}</td></tr>
+    <tr style="border-bottom:1px solid rgba(212,175,104,0.14);"><td style="color:#b7b19e;">Party Size</td><td align="right" style="color:#f6efe2;">{{ reservation.party_size }} guest{{ reservation.party_size|pluralize }}</td></tr>
+    <tr style="border-bottom:1px solid rgba(212,175,104,0.14);"><td style="color:#b7b19e;">Seating</td><td align="right" style="color:#f6efe2;">{{ reservation.get_seating_area_display }}</td></tr>
+    <tr><td style="color:#b7b19e;">Occasion</td><td align="right" style="color:#f6efe2;">{{ reservation.get_occasion_display }}</td></tr>
+  </table>
+  {% if reservation.special_requests %}
+    <p style="font-size:13px;color:#b7b19e;margin-top:16px;"><strong style="color:#f6efe2;">Special Requests:</strong> {{ reservation.special_requests }}</p>
+  {% endif %}
+{% endblock %}

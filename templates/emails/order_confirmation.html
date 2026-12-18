@@ -1,0 +1,54 @@
+{% extends "emails/base_email.html" %}
+{% block email_body %}
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#d4af68;margin-bottom:6px;">{{ heading }}</div>
+  <h1 style="margin:0 0 8px;font-family:Georgia,serif;font-size:26px;color:#ffffff;">{{ order.order_number }}</h1>
+  <p style="margin:0 0 20px;color:#b7b19e;font-size:14px;">{{ subheading }}</p>
+
+  <table width="100%" cellspacing="0" cellpadding="8" style="border-collapse:collapse;background:#071510;border:1px solid rgba(212,175,104,0.22);border-radius:8px;margin-bottom:18px;font-size:13px;">
+    {% for item in items %}
+      <tr style="border-bottom:1px solid rgba(212,175,104,0.14);">
+        <td style="color:#f6efe2;"><strong>{{ item.quantity }}×</strong> {{ item.item_name }}</td>
+        <td align="right" style="color:#e5c886;">₹{{ item.line_total|floatformat:2 }}</td>
+      </tr>
+    {% endfor %}
+    <tr>
+      <td style="color:#b7b19e;">Subtotal</td>
+      <td align="right" style="color:#f6efe2;">₹{{ order.subtotal|floatformat:2 }}</td>
+    </tr>
+    {% if order.discount_amount > 0 %}
+      <tr>
+        <td style="color:#8ee0aa;">Discount</td>
+        <td align="right" style="color:#8ee0aa;">−₹{{ order.discount_amount|floatformat:2 }}</td>
+      </tr>
+    {% endif %}
+    <tr>
+      <td style="color:#b7b19e;">GST (5%)</td>
+      <td align="right" style="color:#f6efe2;">₹{{ order.tax_amount|floatformat:2 }}</td>
+    </tr>
+    <tr>
+      <td style="color:#b7b19e;">Delivery Fee</td>
+      <td align="right" style="color:#f6efe2;">{% if order.delivery_fee == 0 %}Free{% else %}₹{{ order.delivery_fee|floatformat:2 }}{% endif %}</td>
+    </tr>
+    {% if order.tip_amount > 0 %}
+      <tr>
+        <td style="color:#b7b19e;">Tip</td>
+        <td align="right" style="color:#f6efe2;">₹{{ order.tip_amount|floatformat:2 }}</td>
+      </tr>
+    {% endif %}
+    <tr style="border-top:1px solid #d4af68;font-size:15px;">
+      <td style="color:#e5c886;"><strong>Total ({{ order.get_payment_status_display }})</strong></td>
+      <td align="right" style="color:#e5c886;"><strong>₹{{ order.total_amount|floatformat:2 }}</strong></td>
+    </tr>
+  </table>
+
+  <p style="font-size:13px;color:#b7b19e;margin:0 0 22px;">
+    <strong style="color:#f6efe2;">Service:</strong> {{ order.get_order_type_display }}
+    {% if order.delivery_address %}<br/><strong style="color:#f6efe2;">Address:</strong> {{ order.delivery_address }}{% endif %}
+    {% if order.table_number %}<br/><strong style="color:#f6efe2;">Table:</strong> {{ order.table_number }}{% endif %}
+    {% if order.razorpay_payment_id %}<br/><strong style="color:#f6efe2;">Payment ID:</strong> {{ order.razorpay_payment_id }}{% endif %}
+  </p>
+
+  <div style="text-align:center;">
+    <a href="{{ track_url }}" style="display:inline-block;padding:12px 26px;background:#d4af68;color:#081610;text-decoration:none;border-radius:999px;font-weight:bold;font-size:13px;">Track Live Order Status →</a>
+  </div>
+{% endblock %}

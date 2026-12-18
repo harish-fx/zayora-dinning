@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ restaurant.name }} {{ restaurant.subtitle }} — South Indian Fine Dining{% endblock %}
+
+{% block content %}
+<!-- ====== HERO ====== -->
+<section class="z-hero">
+  <img src="{% static 'images/zayora-hero.jpg' %}" alt="Signature plated South Indian fine dining dish at ZAYORA" class="z-hero-bg" />
+  <div class="z-hero-scrim" aria-hidden="true"></div>
+
+  <div class="container z-hero-inner">
+    <div class="z-hero-copy">
+      <span class="eyebrow">The Art of Fine Dining</span>
+      <h1>Where Taste<br>Becomes <em>Art.</em></h1>
+      <p>An extraordinary journey of authentic South Indian flavours — Chettinad spices, stone-ground dosas, and heritage biryanis crafted with passion and served with elegance.</p>
+      <div class="hero-actions">
+        <a href="{% url 'menu' %}" class="btn btn-gold">Explore Our Menu →</a>
+        <a href="{% url 'reservations' %}" class="btn btn-outline-light">Reserve a Table</a>
+      </div>
+    </div>
+
+    <div class="z-seal" aria-hidden="true">
+      <span class="z-seal-top">Est.</span>
+      <span class="z-seal-letter">Z</span>
+      <span class="z-seal-bot">ZAYORA</span>
+    </div>
+  </div>
+
+  <div class="container z-hero-strip">
+    EXCEPTIONAL SOUTH INDIAN CUISINE &nbsp;•&nbsp; THOUGHTFUL HOSPITALITY &nbsp;•&nbsp; BUILD BY HARISH
+  </div>
+</section>
+
+<!-- ====== FEATURE STRIP ====== -->
+<section class="z-feature-bar" aria-label="Dining highlights">
+  <div class="container z-feature-grid">
+    <div class="z-feature-item">
+      <svg class="z-feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M3 17h18M5 17a7 7 0 0 1 14 0M12 7V5M10 5h4"/>
+      </svg>
+      <div><strong>Premium Quality</strong><span>Heirloom spices &amp; craft</span></div>
+    </div>
+    <div class="z-feature-item">
+      <svg class="z-feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+        <rect x="2" y="7" width="12" height="9" rx="2"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>
+      </svg>
+      <div><strong>Free Delivery</strong><span>on orders over ₹999</span></div>
+    </div>
+    <div class="z-feature-item">
+      <svg class="z-feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M4 13a8 8 0 0 1 16 0v4a2 2 0 0 1-2 2h-2v-6h4M4 13v4a2 2 0 0 0 2 2h2v-6H4"/>
+      </svg>
+      <div><strong>24/7 Support</strong><span>Concierge &amp; table care</span></div>
+    </div>
+    <div class="z-feature-item">
+      <svg class="z-feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M12 21c-4.5-3.2-8-7.2-8-12 4.8 0 8 3 8 8 0-5 3.2-8 8-8 0 4.8-3.5 8.8-8 12z"/>
+      </svg>
+      <div><strong>Fresh Ingredients</strong><span>Stone-ground daily</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== DIAGONAL "OUR STORY" SPLIT ====== -->
+<section class="z-story-band" id="story">
+  <div class="z-story-media">
+    <img src="{% static 'images/zayora-interior.jpg' %}" alt="Warm candlelit emerald dining hall at ZAYORA" />
+  </div>
+  <div class="z-story-content">
+    <svg class="z-story-watermark" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <path d="M100 20C82 62 82 102 100 142C118 102 118 62 100 20Z"/>
+      <path d="M100 142C66 122 46 90 54 48C78 60 94 96 100 142Z"/>
+      <path d="M100 142C134 122 154 90 146 48C122 60 106 96 100 142Z"/>
+      <path d="M100 150C54 150 22 126 16 90C46 90 78 108 100 150Z"/>
+      <path d="M100 150C146 150 178 126 184 90C154 90 122 108 100 150Z"/>
+    </svg>
+    <span class="eyebrow">Our Story</span>
+    <h2>Not Just a Meal.<br>A <em>Memory.</em></h2>
+    <p>At ZAYORA, South Indian heritage meets contemporary fine dining. From slow-simmered Dindigul biryanis and Chettinad pepper roasts to golden Mysore ghee dosas, every ingredient, every creation, and every detail comes together to craft something truly memorable.</p>
+    <div>
+      <a href="{% url 'about' %}" class="btn btn-outline-dark">Discover Our Story →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ====== SIGNATURE DISHES ====== -->
+<section class="z-signature-band">
+  <div class="container">
+    <div class="z-signature-row">
+      <div>
+        <span class="eyebrow eyebrow-left">Signature Dishes</span>
+        <h2 style="font-size: clamp(2rem, 3vw, 2.55rem); margin-bottom: 0.7rem;">A Feast for the <em class="gold-italic">Senses.</em></h2>
+        <p class="muted text-sm" style="margin-bottom: 1.15rem;">Handpicked South Indian icons, prepared fresh from heritage recipes.</p>
+        <a href="{% url 'menu' %}" style="color: var(--gold-bright); font-weight: 600; font-size: 0.88rem;">View Full Menu →</a>
+      </div>
+
+      <div class="z-signature-cards">
+        {% for dish in featured_items %}
+          <article class="z-sig-card">
+            <a href="{% url 'dish_detail' dish.slug %}">
+              {% if dish.image %}
+                <img src="{{ dish.image.url }}" alt="{{ dish.name }}" class="z-sig-thumb" loading="lazy" />
+              {% elif dish.image_static %}
+                <img src="{% static dish.image_static %}" alt="{{ dish.name }}" class="z-sig-thumb" loading="lazy" />
+              {% else %}
+                <div class="z-sig-thumb dish-media-fallback">{{ dish.name|slice:":1" }}</div>
+              {% endif %}
+            </a>
+            <div class="z-sig-info">
+              <span class="z-sig-tag">{{ dish.category.name }}</span>
+              <h3><a href="{% url 'dish_detail' dish.slug %}">{{ dish.name }}</a></h3>
+              <p>{{ dish.description|truncatewords:5 }}</p>
+              <div class="z-sig-bottom">
+                <span class="z-sig-price">{{ restaurant.currency_symbol }}{{ dish.price|floatformat:0 }}</span>
+                <form method="post" action="{% url 'cart_add' dish.id %}" class="js-add-cart">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-dark btn-sm" style="padding: 0.28rem 0.72rem; font-size: 0.75rem;">+ Add</button>
+                </form>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== RESERVATION BANNER ====== -->
+<section class="z-reserve-band">
+  <img src="{% static 'images/zayora-reserve.jpg' %}" alt="Candlelit evening reservation table at ZAYORA" class="z-reserve-bg" />
+  <div class="z-reserve-scrim" aria-hidden="true"></div>
+  <div class="container z-reserve-inner">
+    <div>
+      <span class="eyebrow eyebrow-left">Your Table Awaits</span>
+      <h2>Make Every Moment <em class="gold-italic">Special.</em></h2>
+    </div>
+    <a href="{% url 'reservations' %}" class="btn btn-gold">Book Your Table →</a>
+  </div>
+</section>
+{% endblock %}

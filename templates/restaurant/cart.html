@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Your Bag — {{ restaurant.name }}{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <span class="eyebrow">Online Ordering</span>
+    <h1>Your Dining Bag</h1>
+    <p>Review your dishes, apply a promo code, and head to checkout.</p>
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="container">
+    {% if items %}
+      <div class="split-layout">
+        <div class="card card-pad">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Dish</th>
+                  <th>Price</th>
+                  <th>Quantity</th>
+                  <th>Total</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in items %}
+                  <tr>
+                    <td>
+                      <div class="flex items-center gap-2">
+                        {% if item.menu_item.image_static %}
+                          <img src="{% static item.menu_item.image_static %}" alt="{{ item.menu_item.name }}" style="width: 60px; height: 48px; border-radius: 8px; object-fit: cover;" />
+                        {% endif %}
+                        <div>
+                          <a href="{% url 'dish_detail' item.menu_item.slug %}"><strong>{{ item.menu_item.name }}</strong></a>
+                          {% if item.special_instructions %}
+                            <div class="text-sm muted">Note: {{ item.special_instructions }}</div>
+                          {% endif %}
+                        </div>
+                      </div>
+                    </td>
+                    <td>{{ restaurant.currency_symbol }}{{ item.menu_item.price|floatformat:0 }}</td>
+                    <td>
+                      <div class="qty-control">
+                        <form method="post" action="{% url 'cart_update' item.id %}">
+                          {% csrf_token %}
+                          <input type="hidden" name="action" value="dec" />
+                          <button type="submit" aria-label="Decrease quantity">−</button>
+                        </form>
+                        <span>{{ item.quantity }}</span>
+                        <form method="post" action="{% url 'cart_update' item.id %}">
+                          {% csrf_token %}
+                          <input type="hidden" name="action" value="inc" />
+                          <button type="submit" aria-label="Increase quantity">+</button>
+                        </form>
+                      </div>
+                    </td>
+                    <td><strong>{{ restaurant.currency_symbol }}{{ item.line_total|floatformat:2 }}</strong></td>
+                    <td>
+                      <form method="post" action="{% url 'cart_update' item.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="remove" />
+                        <button type="submit" class="btn btn-outline btn-sm" aria-label="Remove {{ item.menu_item.name }}">Remove</button>
+                      </form>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <div class="mt-2">
+            <a href="{% url 'menu' %}" class="btn btn-outline btn-sm">← Continue Browsing</a>
+          </div>
+        </div>
+
+        <aside class="card card-pad">
+          <h3 style="margin-bottom: 1rem;">Order Summary</h3>
+
+          {% if remaining_for_free_delivery > 0 %}
+            <div class="alert alert-info text-sm">
+              Add <strong>{{ restaurant.currency_symbol }}{{ remaining_for_free_delivery|floatformat:0 }}</strong> more for free delivery!
+            </div>
+          {% else %}
+            <div class="alert alert-success text-sm">You've unlocked <strong>free delivery</strong>!</div>
+          {% endif %}
+
+          <form method="post" class="flex gap-1 mb-2">
+            {% csrf_token %}
+            <input type="hidden" name="apply_promo" value="1" />
+            <input type="text" name="promo_code" value="{% if promo %}{{ promo.code }}{% endif %}" placeholder="Promo code (ZAYORA10)" aria-label="Promo code" />
+            <button type="submit" class="btn btn-dark btn-sm">Apply</button>
+          </form>
+
+          <div class="summary-row">
+            <span class="muted">Subtotal</span>
+            <span>{{ restaurant.currency_symbol }}{{ totals.subtotal|floatformat:2 }}</span>
+          </div>
+          {% if totals.discount > 0 %}
+            <div class="summary-row" style="color: var(--sage);">
+              <span>Promo ({{ promo.code }})</span>
+              <span>−{{ restaurant.currency_symbol }}{{ totals.discount|floatformat:2 }}</span>
+            </div>
+          {% endif %}
+          <div class="summary-row">
+            <span class="muted">GST (5%)</span>
+            <span>{{ restaurant.currency_symbol }}{{ totals.tax|floatformat:2 }}</span>
+          </div>
+          <div class="summary-row">
+            <span class="muted">Delivery Fee</span>
+            <span>{% if totals.delivery_fee == 0 %}Free{% else %}{{ restaurant.currency_symbol }}{{ totals.delivery_fee|floatformat:2 }}{% endif %}</span>
+          </div>
+          <div class="summary-row total">
+            <span>Estimated Total</span>
+            <span>{{ restaurant.currency_symbol }}{{ totals.total|floatformat:2 }}</span>
+          </div>
+
+          <a href="{% url 'checkout' %}" class="btn btn-primary btn-block mt-2">Proceed to Checkout →</a>
+        </aside>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h2>Your bag is currently empty</h2>
+        <p class="muted">Discover Chettinad pepper roasts, Dindigul biryanis, ghee dosas, and heritage sweets.</p>
+        <a href="{% url 'menu' %}" class="btn btn-primary mt-2">Explore the Menu</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

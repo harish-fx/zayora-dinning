@@ -1,0 +1,15 @@
+{% extends "emails/base_email.html" %}
+{% block email_body %}
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#d4af68;margin-bottom:6px;">Kitchen Status Update</div>
+  <h1 style="margin:0 0 8px;font-family:Georgia,serif;font-size:25px;color:#ffffff;">Your order is now {{ order.get_status_display }}</h1>
+  <p style="margin:0 0 20px;color:#b7b19e;font-size:14px;">Hello {{ order.customer_name }}, here is the latest update on order <strong style="color:#e5c886;">{{ order.order_number }}</strong>.</p>
+
+  <div style="background:#071510;border:1px solid rgba(212,175,104,0.3);border-radius:10px;padding:16px 20px;text-align:center;margin-bottom:22px;">
+    <div style="font-size:12px;color:#b7b19e;text-transform:uppercase;letter-spacing:0.12em;">Current Status</div>
+    <div style="font-family:Georgia,serif;font-size:24px;color:#e5c886;margin-top:4px;">{{ order.get_status_display }}</div>
+  </div>
+
+  <div style="text-align:center;">
+    <a href="{{ track_url }}" style="display:inline-block;padding:12px 26px;background:#d4af68;color:#081610;text-decoration:none;border-radius:999px;font-weight:bold;font-size:13px;">View Order Tracker →</a>
+  </div>
+{% endblock %}

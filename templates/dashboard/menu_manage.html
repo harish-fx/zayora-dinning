@@ -1,0 +1,50 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block dash_content %}
+<span class="eyebrow">86 List & Featured</span>
+<h1 style="margin: 0 0 1.25rem; font-size: 2rem;">Menu Availability</h1>
+
+{% for cat in categories %}
+  <div class="card card-pad mb-3">
+    <h3 class="mb-2">{{ cat.name }}</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Dish</th><th>Price</th><th>Availability</th><th>Home Featured</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for item in cat.items.all %}
+            <tr>
+              <td><strong>{{ item.name }}</strong></td>
+              <td>{{ restaurant.currency_symbol }}{{ item.price|floatformat:0 }}</td>
+              <td>
+                {% if item.is_available %}
+                  <span class="status-pill status-completed">Available</span>
+                {% else %}
+                  <span class="status-pill status-cancelled">Sold Out</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if item.is_featured %}<span class="badge badge-accent">Featured</span>{% else %}<span class="muted text-sm">—</span>{% endif %}
+              </td>
+              <td>
+                <div class="flex gap-1 flex-wrap">
+                  <form method="post" action="{% url 'dashboard:menu_toggle_availability' item.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline btn-sm">
+                      {% if item.is_available %}Mark Sold Out{% else %}Mark Available{% endif %}
+                    </button>
+                  </form>
+                  <form method="post" action="{% url 'dashboard:menu_toggle_featured' item.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline btn-sm">
+                      {% if item.is_featured %}Unfeature{% else %}Feature{% endif %}
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endfor %}
+{% endblock %}

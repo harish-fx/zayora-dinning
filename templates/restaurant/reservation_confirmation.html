@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Reservation {{ reservation.confirmation_code }} — {{ restaurant.name }}{% endblock %}
+
+{% block content %}
+<section class="section-sm">
+  <div class="container" style="max-width: 640px;">
+    <div class="card card-pad" style="text-align: center;">
+      <span class="badge badge-veg" style="font-size: 0.85rem; padding: 0.4rem 0.9rem;">Table Confirmed</span>
+      <h1 style="margin: 0.8rem 0 0.35rem;">We can't wait to host you!</h1>
+      <p class="muted">Confirmation Code: <strong style="color: var(--ink);">{{ reservation.confirmation_code }}</strong></p>
+
+      <div style="text-align: left; background: rgba(6, 19, 14, 0.72); border: 1px solid var(--gold-line-soft); padding: 1.35rem; border-radius: var(--radius-sm); margin: 1.5rem 0;">
+        <div class="summary-row"><span class="muted">Guest</span><strong>{{ reservation.guest_name }}</strong></div>
+        <div class="summary-row"><span class="muted">Date</span><strong>{{ reservation.date|date:"l, M d, Y" }}</strong></div>
+        <div class="summary-row"><span class="muted">Time</span><strong>{{ reservation.get_time_slot_display }}</strong></div>
+        <div class="summary-row"><span class="muted">Party Size</span><strong>{{ reservation.party_size }} guest{{ reservation.party_size|pluralize }}</strong></div>
+        <div class="summary-row"><span class="muted">Seating</span><strong>{{ reservation.get_seating_area_display }}</strong></div>
+        <div class="summary-row"><span class="muted">Occasion</span><strong>{{ reservation.get_occasion_display }}</strong></div>
+        {% if reservation.special_requests %}
+          <div class="summary-row"><span class="muted">Notes</span><span>{{ reservation.special_requests }}</span></div>
+        {% endif %}
+      </div>
+
+      <div class="flex gap-2 justify-between flex-wrap">
+        <a href="{% url 'menu' %}" class="btn btn-primary" style="flex: 1;">Preview the Menu</a>
+        <a href="{% url 'home' %}" class="btn btn-outline" style="flex: 1;">Back Home</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

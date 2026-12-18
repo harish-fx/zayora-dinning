@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Checkout — {{ restaurant.name }}{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <span class="eyebrow">Final Step</span>
+    <h1>Checkout</h1>
+    <p>Choose delivery, takeaway pickup, or dine-in table service.</p>
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="container">
+    <div class="split-layout">
+      <form method="post" class="card card-pad">
+        {% csrf_token %}
+        <h3 class="mb-2">Guest & Service Details</h3>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="{{ form.customer_name.id_for_label }}">Full Name</label>
+            {{ form.customer_name }}
+            {% for e in form.customer_name.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.customer_phone.id_for_label }}">Phone Number</label>
+            {{ form.customer_phone }}
+            {% for e in form.customer_phone.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="form-group full">
+            <label for="{{ form.customer_email.id_for_label }}">Email Address</label>
+            {{ form.customer_email }}
+            {% for e in form.customer_email.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.order_type.id_for_label }}">Service Type</label>
+            {{ form.order_type }}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.payment_method.id_for_label }}">Payment Method</label>
+            {{ form.payment_method }}
+          </div>
+          <div class="form-group full" id="deliveryAddressGroup">
+            <label for="{{ form.delivery_address.id_for_label }}">Delivery Address</label>
+            {{ form.delivery_address }}
+            {% for e in form.delivery_address.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="form-group full" id="tableNumberGroup" style="display: none;">
+            <label for="{{ form.table_number.id_for_label }}">Table Number</label>
+            {{ form.table_number }}
+            {% for e in form.table_number.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.promo_code_input.id_for_label }}">Promo Code</label>
+            {{ form.promo_code_input }}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.tip_amount.id_for_label }}">Optional Tip ({{ restaurant.currency_symbol }})</label>
+            {{ form.tip_amount }}
+          </div>
+          <div class="form-group full">
+            <label for="{{ form.notes.id_for_label }}">Order Notes / Allergies</label>
+            {{ form.notes }}
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-gold btn-block mt-2">Continue to Payment →</button>
+        <p class="text-sm muted mt-1" style="text-align: center;">UPI &amp; Card orders open Razorpay Checkout. Cash orders confirm immediately &amp; send your Gmail receipt.</p>
+      </form>
+
+      <aside class="card card-pad">
+        <h3 class="mb-2">Your Items</h3>
+        {% for item in items %}
+          <div class="summary-row" style="border-bottom: 1px dashed var(--border);">
+            <span>{{ item.quantity }}× {{ item.menu_item.name }}</span>
+            <strong>{{ restaurant.currency_symbol }}{{ item.line_total|floatformat:2 }}</strong>
+          </div>
+        {% endfor %}
+        <div class="summary-row mt-2">
+          <span class="muted">Subtotal</span>
+          <span>{{ restaurant.currency_symbol }}{{ totals.subtotal|floatformat:2 }}</span>
+        </div>
+        {% if totals.discount > 0 %}
+          <div class="summary-row" style="color: var(--sage);">
+            <span>Discount ({{ promo.code }})</span>
+            <span>−{{ restaurant.currency_symbol }}{{ totals.discount|floatformat:2 }}</span>
+          </div>
+        {% endif %}
+        <div class="summary-row">
+          <span class="muted">GST (5%)</span>
+          <span>{{ restaurant.currency_symbol }}{{ totals.tax|floatformat:2 }}</span>
+        </div>
+        <div class="summary-row">
+          <span class="muted">Delivery Fee (waived for pickup/dine-in)</span>
+          <span>{% if totals.delivery_fee == 0 %}Free{% else %}{{ restaurant.currency_symbol }}{{ totals.delivery_fee|floatformat:2 }}{% endif %}</span>
+        </div>
+        <div class="summary-row total">
+          <span>Total</span>
+          <span>{{ restaurant.currency_symbol }}{{ totals.total|floatformat:2 }}</span>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}

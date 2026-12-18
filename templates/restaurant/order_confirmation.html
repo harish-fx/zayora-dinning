@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order.order_number }} Confirmed — {{ restaurant.name }}{% endblock %}
+
+{% block content %}
+<section class="section-sm">
+  <div class="container" style="max-width: 820px;">
+    <div class="card card-pad">
+      <div style="text-align: center; margin-bottom: 1.5rem;">
+        <span class="badge badge-veg" style="font-size: 0.82rem; padding: 0.4rem 0.9rem;">Order Confirmed</span>
+        <h1 style="font-size: 2.2rem; margin: 0.75rem 0 0.35rem;">Thank you, {{ order.customer_name }}!</h1>
+        <p class="muted">Order Reference: <strong style="color: var(--ink);">{{ order.order_number }}</strong></p>
+      </div>
+
+      <div class="tracker" aria-label="Order progress">
+        {% for key, label in order.status_steps %}
+          <div class="tracker-step {% if forloop.counter0 < order.status_step_index %}done{% elif forloop.counter0 == order.status_step_index %}current{% endif %}">
+            <div class="tracker-dot">{% if forloop.counter0 < order.status_step_index %}✓{% else %}{{ forloop.counter }}{% endif %}</div>
+            <div class="tracker-label">{{ label }}</div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="grid-2 mt-3" style="padding: 1.15rem; background: rgba(6, 19, 14, 0.72); border: 1px solid var(--gold-line-soft); border-radius: var(--radius-sm);">
+        <div>
+          <span class="text-sm muted">Service Type</span>
+          <div><strong>{{ order.get_order_type_display }}</strong></div>
+          {% if order.delivery_address %}<div class="text-sm muted mt-1">{{ order.delivery_address }}</div>{% endif %}
+          {% if order.table_number %}<div class="text-sm muted mt-1">Table {{ order.table_number }}</div>{% endif %}
+        </div>
+        <div>
+          <span class="text-sm muted">Payment</span>
+          <div><strong>{{ order.get_payment_method_display }}</strong> · <span class="status-pill {% if order.payment_status == 'paid' %}status-completed{% else %}status-pending{% endif %}">{{ order.get_payment_status_display }}</span></div>
+          {% if order.razorpay_payment_id %}<div class="text-sm muted mt-1">Payment ID: {{ order.razorpay_payment_id }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="mt-3">
+        <h3>Receipt</h3>
+        {% for item in order.items.all %}
+          <div class="summary-row" style="border-bottom: 1px dashed var(--border);">
+            <span>{{ item.quantity }}× {{ item.item_name }}{% if item.special_instructions %} <em class="muted text-sm">({{ item.special_instructions }})</em>{% endif %}</span>
+            <strong>{{ restaurant.currency_symbol }}{{ item.line_total|floatformat:2 }}</strong>
+          </div>
+        {% endfor %}
+        <div class="summary-row mt-1"><span class="muted">Subtotal</span><span>{{ restaurant.currency_symbol }}{{ order.subtotal|floatformat:2 }}</span></div>
+        {% if order.discount_amount > 0 %}<div class="summary-row" style="color: var(--sage);"><span>Discount</span><span>−{{ restaurant.currency_symbol }}{{ order.discount_amount|floatformat:2 }}</span></div>{% endif %}
+        <div class="summary-row"><span class="muted">GST (5%)</span><span>{{ restaurant.currency_symbol }}{{ order.tax_amount|floatformat:2 }}</span></div>
+        <div class="summary-row"><span class="muted">Delivery Fee</span><span>{% if order.delivery_fee == 0 %}Free{% else %}{{ restaurant.currency_symbol }}{{ order.delivery_fee|floatformat:2 }}{% endif %}</span></div>
+        {% if order.tip_amount > 0 %}<div class="summary-row"><span class="muted">Tip</span><span>{{ restaurant.currency_symbol }}{{ order.tip_amount|floatformat:2 }}</span></div>{% endif %}
+        <div class="summary-row total"><span>Total</span><span>{{ restaurant.currency_symbol }}{{ order.total_amount|floatformat:2 }}</span></div>
+      </div>
+
+      <div class="flex gap-2 justify-between flex-wrap mt-3">
+        <a href="{% url 'order_track' %}?order_number={{ order.order_number }}" class="btn btn-primary">Track Live Status</a>
+        <a href="{% url 'menu' %}" class="btn btn-outline">Back to Menu</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
