@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Offline — {{ restaurant.name }} {{ restaurant.subtitle }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width: 560px; text-align: center;">
+    <div class="card card-pad">
+      <img src="{% static 'images/icons/icon-192.png' %}" alt="ZAYORA." width="88" height="88" style="margin: 0 auto 1.25rem; border-radius: 20px;" />
+      <span class="eyebrow">Connection Paused</span>
+      <h1 style="font-size: 2.3rem; margin-bottom: 0.6rem;">You're <em class="gold-italic">Offline.</em></h1>
+      <p class="muted text-sm mb-3">It looks like your internet connection dropped. Reconnect to browse our live South Indian menu, place orders, or reserve your table at ZAYORA.</p>
+      <div class="hero-actions" style="justify-content: center;">
+        <button type="button" class="btn btn-gold" onclick="window.location.reload()">Try Again</button>
+        <a href="{% url 'home' %}" class="btn btn-outline">Go Home</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -4,6 +4,9 @@ from . import api_views, views
 
 urlpatterns = [
     path("", views.home_view, name="home"),
+    path("manifest.webmanifest", views.manifest_view, name="manifest"),
+    path("sw.js", views.service_worker_view, name="service_worker"),
+    path("offline/", views.offline_view, name="offline"),
     path("about/", views.about_view, name="about"),
     path("menu/", views.menu_view, name="menu"),
     path("menu/<slug:slug>/", views.dish_detail_view, name="dish_detail"),

@@ -220,3 +220,29 @@ class RestaurantFlowTests(TestCase):
         self.client.post(reverse("dashboard:order_status", args=[order.id]), {"status": "preparing"})
         order.refresh_from_db()
         self.assertEqual(order.status, "preparing")
+
+    def test_pwa_manifest_service_worker_and_offline_page(self):
+        # Manifest returns valid PWA JSON with icons & standalone display
+        m_res = self.client.get(reverse("manifest"))
+        self.assertEqual(m_res.status_code, 200)
+        self.assertIn("application/manifest+json", m_res["Content-Type"])
+        data = m_res.json()
+        self.assertEqual(data["short_name"], "ZAYORA")
+        self.assertEqual(data["display"], "standalone")
+        self.assertEqual(len(data["icons"]), 3)
+
+        # Service worker served at root scope without leaking hidden staff prefix
+        sw_res = self.client.get(reverse("service_worker"))
+        self.assertEqual(sw_res.status_code, 200)
+        self.assertEqual(sw_res["Service-Worker-Allowed"], "/")
+        self.assertNotIn("ops-kitchen", sw_res.content.decode())
+
+        # Offline fallback renders cleanly
+        off_res = self.client.get(reverse("offline"))
+        self.assertEqual(off_res.status_code, 200)
+        self.assertContains(off_res, "Offline")
+
+        # Home page wires up manifest and theme metadata
+        home_res = self.client.get(reverse("home"))
+        self.assertContains(home_res, "manifest.webmanifest")
+        self.assertContains(home_res, "apple-touch-icon.png")

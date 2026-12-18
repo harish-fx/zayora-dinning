@@ -11,8 +11,9 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.db import transaction
 from django.db.models import Avg, Count, Q
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.templatetags.static import static
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -97,6 +98,75 @@ def _calculate_totals(subtotal: Decimal, order_type: str, promo: PromoCode | Non
         "total": total,
         "free_delivery_threshold": free_threshold,
     }
+
+
+def offline_view(request):
+    return render(request, "restaurant/offline.html")
+
+
+def manifest_view(request):
+    manifest = {
+        "name": f"{settings.RESTAURANT_INFO['name']} {settings.RESTAURANT_INFO['subtitle']}",
+        "short_name": settings.RESTAURANT_INFO["display_name"],
+        "description": f"{settings.RESTAURANT_INFO['tagline']} — {settings.RESTAURANT_INFO['credit']}",
+        "start_url": "/",
+        "scope": "/",
+        "display": "standalone",
+        "orientation": "portrait-primary",
+        "background_color": "#071510",
+        "theme_color": "#071510",
+        "categories": ["food", "lifestyle"],
+        "icons": [
+            {
+                "src": static("images/icons/icon-192.png"),
+                "sizes": "192x192",
+                "type": "image/png",
+                "purpose": "any",
+            },
+            {
+                "src": static("images/icons/icon-512.png"),
+                "sizes": "512x512",
+                "type": "image/png",
+                "purpose": "any",
+            },
+            {
+                "src": static("images/icons/icon-maskable-512.png"),
+                "sizes": "512x512",
+                "type": "image/png",
+                "purpose": "maskable",
+            },
+        ],
+        "shortcuts": [
+            {
+                "name": "South Indian Menu",
+                "short_name": "Menu",
+                "url": "/menu/",
+                "icons": [{"src": static("images/icons/icon-192.png"), "sizes": "192x192"}],
+            },
+            {
+                "name": "Reserve a Table",
+                "short_name": "Reserve",
+                "url": "/reservations/",
+                "icons": [{"src": static("images/icons/icon-192.png"), "sizes": "192x192"}],
+            },
+            {
+                "name": "Track Order",
+                "short_name": "Track",
+                "url": "/order/track/",
+                "icons": [{"src": static("images/icons/icon-192.png"), "sizes": "192x192"}],
+            },
+        ],
+    }
+    return JsonResponse(manifest, content_type="application/manifest+json")
+
+
+def service_worker_view(request):
+    sw_path = settings.BASE_DIR / "static" / "sw.js"
+    content = sw_path.read_text(encoding="utf-8")
+    response = HttpResponse(content, content_type="application/javascript; charset=utf-8")
+    response["Service-Worker-Allowed"] = "/"
+    response["Cache-Control"] = "no-cache"
+    return response
 
 
 def about_view(request):
